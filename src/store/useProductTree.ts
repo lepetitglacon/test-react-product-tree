@@ -1,61 +1,146 @@
 import { create } from 'zustand/react'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import { updateRecursive } from './tree/update.ts'
 import { computeTree } from './tree/compute.ts'
+import { v4 as uuid } from 'uuid'
 
 type ProductTreeStore = {
     tree: ProductNode
     add: (parentId: string, child: ProductNode) => void
+    addProduct: (parentId: string, product?: Partial<ProductNode>) => void
+    addSection: (parentId: string) => void
     update: (id: string, updateData: Partial<ProductNode>) => void
+    flatten: (id: string, updateData: Partial<ProductNode>) => void
     applyDiscount: (id: string, discount: number) => void
+    generateTestData: (count: number) => void
 }
 
-export const useProductTree = create<ProductTreeStore>((set) => ({
-    tree: {
-        id: 'root',
-        name: 'Root',
-        children: [],
-        total: 0,
-        price: 0,
-        quantity: 1,
-        discount: 0,
-    },
+export const useProductTree = create<ProductTreeStore>()(
+    persist(
+        (set, get) => ({
+            tree: {
+                id: 'root',
+                type: 'section',
+                name: 'Root',
+                children: [],
+                appliedRules: [],
+                total: 0,
+                price: 0,
+                quantity: 1,
+                discount: 0,
+                isDirty: false,
+            },
 
-    add: (parentId, child) =>
-        set((state) => {
-            const updated = updateRecursive(
-                state.tree,
-                parentId,
-                (parentNode) => ({
-                    ...parentNode,
-                    children: [...parentNode.children, child],
-                })
-            )
-            return { tree: computeTree(updated) }
+            add: (parentId, child) =>
+                set((state) => {
+                    const updated = updateRecursive(
+                        state.tree,
+                        parentId,
+                        (parentNode) => ({
+                            ...parentNode,
+                            children: [...parentNode.children, child],
+                        })
+                    )
+                    return { tree: computeTree(updated) }
+                }),
+            addProduct: (parentId, productDto?: Partial<ProductNode>) => {
+                const product = {
+                    id: uuid(),
+                    type: 'product',
+                    name: 'Nouveau produit',
+                    children: [],
+                    total: 0,
+                    price: 0,
+                    quantity: 1,
+                    discount: 0,
+                    appliedRules: {},
+                    ...productDto,
+                } as ProductNode
+                get().add(parentId, product)
+            },
+            addSection: (parentId) =>
+                set((state) => {
+                    const section = {
+                        id: uuid(),
+                        type: 'section',
+                        name: 'Section',
+                        children: [],
+                        total: 0,
+                        price: 0,
+                        quantity: 1,
+                        discount: 0,
+                        appliedRules: {},
+                        isDirty: true,
+                    } as ProductNode
+                    return get().add(parentId, section)
+                }),
+            update: (id, updateData) =>
+                set((state) => {
+                    const updated = updateRecursive(state.tree, id, (node) => ({
+                        ...node,
+                        ...updateData,
+                        isDirty: true,
+                    }))
+                    return { tree: computeTree(updated) }
+                }),
+            applyDiscount: (id, discount) =>
+                set((state) => {
+                    const updated = updateRecursive(state.tree, id, (n) => ({
+                        ...n,
+                        discount,
+                    }))
+                    return { tree: computeTree(updated) }
+                }),
+            generateTestData: (count) => {
+                for (let i = 0; i < count; i++) {
+                    get().addProduct(get().tree.id, {
+                        name: `Produit ${i + 1}`,
+                        price: Math.round(Math.random() * 1000) / 100,
+                        quantity: Math.floor(Math.random() * 10) + 1,
+                    })
+                }
+            },
         }),
-    update: (id, updateData) =>
-        set((state) => {
-            const updated = updateRecursive(state.tree, id, (node) => ({
-                ...node,
-                ...updateData,
-            }))
-            return { tree: computeTree(updated) }
-        }),
-    applyDiscount: (id, discount) =>
-        set((state) => {
-            const updated = updateRecursive(state.tree, id, (n) => ({
-                ...n,
-                discount,
-            }))
-            return { tree: computeTree(updated) }
-        }),
-}))
+        {
+            name: 'product-tree-storage',
+            storage: createJSONStorage(() => localStorage),
+            partialize: (state) => ({ tree: state.tree }),
+            onRehydrateStorage: () => (state, error) => {
+                if (error) {
+                    console.log(
+                        'Erreur lors de la restauration des données:',
+                        error
+                    )
+                    // Retourne l'état par défaut en cas d'erreur
+                    return {
+                        tree: {
+                            id: 'root',
+                            type: 'section',
+                            name: 'Root',
+                            children: [],
+                            appliedRules: [],
+                            total: 0,
+                            price: 0,
+                            quantity: 1,
+                            discount: 0,
+                        },
+                    }
+                }
+            },
+            skipHydration: false,
+        }
+    )
+)
 
 export type ProductNode = {
     id: string
+    type: 'product' | 'section'
     name: string
     price: number
     quantity: number
     discount: number
     children: ProductNode[]
+    appliedRules: Record<string, number>
     total: number
+    isDirty: boolean
 }

@@ -5,18 +5,50 @@ import { useState } from 'react'
 
 function App() {
     const tree = useProductTree((s) => s.tree)
+    const generateTestData = useProductTree((s) => s.generateTestData)
 
     const [viewType, setViewType] = useState<'products' | 'json'>('products')
+
+    // Compter le nombre total de nœuds
+    const countNodes = (node: any): number => {
+        return 1 + (node.children?.reduce((sum: number, child: any) => sum + countNodes(child), 0) || 0)
+    }
+    const totalNodes = countNodes(tree) - 1 // -1 pour exclure le root
 
     return (
         <div style={{ padding: '20px' }}>
             <h1>Gestionnaire de Produits</h1>
 
-            <div>
+            <div style={{ marginBottom: '10px', fontSize: '14px', color: '#666' }}>
+                Total d'éléments dans l'arbre : <strong>{totalNodes}</strong>
+            </div>
+
+            <div style={{ marginBottom: '20px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <button onClick={() => setViewType('products')}>
                     Vue Produits
                 </button>
                 <button onClick={() => setViewType('json')}>Vue JSON</button>
+
+                <div style={{ marginLeft: '20px', display: 'flex', gap: '10px' }}>
+                    <button
+                        onClick={() => generateTestData(100)}
+                        style={{ backgroundColor: '#007bff', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '4px' }}
+                    >
+                        Générer 100 items
+                    </button>
+                    <button
+                        onClick={() => generateTestData(1000)}
+                        style={{ backgroundColor: '#28a745', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '4px' }}
+                    >
+                        Générer 1 000 items
+                    </button>
+                    <button
+                        onClick={() => generateTestData(10000)}
+                        style={{ backgroundColor: '#dc3545', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '4px' }}
+                    >
+                        Générer 10 000 items ⚠️
+                    </button>
+                </div>
             </div>
 
             {viewType === 'products' ? (
@@ -24,8 +56,10 @@ function App() {
                     <thead>
                         <tr>
                             <th>Nom du produit</th>
-                            <th>Quantité</th>
                             <th>Prix HT</th>
+                            <th>Quantité</th>
+                            <th>Total HT</th>
+                            <th>Discount</th>
                             <th>Total</th>
                             <th>Actions</th>
                         </tr>

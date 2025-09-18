@@ -1,18 +1,22 @@
 import type { ProductNode } from '../useProductTree.ts'
+import QuantityRule from './calculation/rules/QuantityRule.ts'
+import ChildrenRule from './calculation/rules/ChildrenRule.ts'
+import DiscountRule from './calculation/rules/DiscountRule.ts'
+
+const rules = [new QuantityRule(), new ChildrenRule(), new DiscountRule()]
 
 export function computeTree(node: ProductNode): ProductNode {
-    node.total = node.price * node.quantity * (1 - node.discount / 100)
-
-    if (node.children.length > 0) {
-        node.total += node.children.reduce(
-            (sum, child) => sum + computeTree(child).total,
-            0
-        )
-    }
-
     const withChildren = {
         ...node,
         children: node.children.map((childNode) => computeTree(childNode)),
     }
-    return { ...withChildren }
+
+    let resultNode = { ...withChildren }
+    for (const rule of rules) {
+        if (rule.applies(node)) {
+            console.log(rule.constructor.name, 'applies to', node.id)
+            resultNode = rule.apply(node)
+        }
+    }
+    return { ...resultNode }
 }

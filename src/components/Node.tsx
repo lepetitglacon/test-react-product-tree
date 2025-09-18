@@ -1,13 +1,16 @@
 import { type ProductNode, useProductTree } from '../store/useProductTree.ts'
-import { v4 as uuid } from 'uuid'
+import { useState } from 'react'
 
 function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
-    const add = useProductTree((state) => state.add)
+    const addSection = useProductTree((state) => state.addSection)
+    const addProduct = useProductTree((state) => state.addProduct)
     const update = useProductTree((state) => state.update)
 
     const indentStyle = {
         paddingLeft: `${depth * 20}px`,
     }
+
+    const [localNode, setLocalNode] = useState<ProductNode>(node)
 
     return (
         <>
@@ -15,23 +18,22 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
                 <td style={indentStyle} className="node-name">
                     {node.name || 'Unnamed'}
                 </td>
-                <td className="node-quantity">
-                    <input
-                        type="number"
-                        value={node.quantity}
-                        onChange={(e) => {
-                            update(node.id, { quantity: Number(e.target.value) })
-                        }}
-                        className="quantity-input"
-                    />
-                </td>
                 <td className="node-price">
-                    {node.children.length === 0 ? (
+                    {node.type === 'product' ? (
                         <input
                             type="number"
-                            value={node.price}
+                            step="0.01"
+                            value={localNode.price}
                             onChange={(e) => {
-                                update(node.id, { price: Number(e.target.value) })
+                                setLocalNode({
+                                    ...localNode,
+                                    price: Number(e.target.value),
+                                })
+                            }}
+                            onBlur={(e) => {
+                                update(node.id, {
+                                    price: Number(e.target.value),
+                                })
                             }}
                             className="price-input"
                         />
@@ -39,27 +41,52 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
                         <span>-</span>
                     )}
                 </td>
-                <td className="node-total">
-                    {node.total.toFixed(2)}€
-                </td>
-                <td className="node-actions">
-                    <button
-                        onClick={() =>
-                            add(node.id, {
-                                id: uuid(),
-                                name: 'Nouveau produit',
-                                children: [],
-                                total: 0,
-                                price: 0,
-                                quantity: 1,
-                                discount: 0,
+
+                <td className="node-quantity">
+                    <input
+                        type="number"
+                        step="0.01"
+                        value={node.quantity}
+                        onChange={(e) => {
+                            update(node.id, {
+                                quantity: Number(e.target.value),
                             })
-                        }
-                        className="add-button"
-                    >
-                        +
-                    </button>
+                        }}
+                        className="quantity-input"
+                    />
                 </td>
+                <td className="node-total">
+                    {node.appliedRules?.['QuantityRule'] ??
+                        node.appliedRules?.['ChildrenRule']}
+                </td>
+                <td className="node-quantity">
+                    <input
+                        type="number"
+                        step="0.01"
+                        value={node.discount}
+                        onChange={(e) => {
+                            update(node.id, {
+                                discount: Number(e.target.value),
+                            })
+                        }}
+                        className="quantity-input"
+                    />
+                </td>
+                <td className="node-total">{node.total.toFixed(2)}€</td>
+                <td className="node-actions"></td>
+            </tr>
+
+            <tr>
+                {node.type === 'section' && (
+                    <>
+                        <button onClick={() => addProduct(node.id)}>
+                            Produit
+                        </button>
+                        <button onClick={() => addSection(node.id)}>
+                            Section
+                        </button>
+                    </>
+                )}
             </tr>
             {node.children.map((childNode) => (
                 <Node node={childNode} key={childNode.id} depth={depth + 1} />
