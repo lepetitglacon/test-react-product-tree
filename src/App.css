@@ -1,0 +1,108 @@
+/* Styles pour le tableau de l'arbre des produits */
+.product-tree-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.product-tree-table th,
+.product-tree-table td {
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.product-tree-table th {
+  background-color: #f5f5f5;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.node-row:hover {
+  background-color: #f9f9f9;
+}
+
+.node-name {
+  min-width: 200px;
+  font-weight: 500;
+}
+
+.node-quantity,
+.node-price {
+  width: 100px;
+  text-align: center;
+}
+
+.node-total {
+  width: 120px;
+  text-align: right;
+  font-weight: bold;
+}
+
+.node-actions {
+  width: 80px;
+  text-align: center;
+}
+
+/* Styles pour les inputs */
+.quantity-input,
+.price-input {
+  width: 80px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.quantity-input:focus,
+.price-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Style pour le bouton d'ajout */
+.add-button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.add-button:hover {
+  background-color: #218838;
+}
+
+.add-button:active {
+  transform: scale(0.95);
+}
+
+/* Effet de zebra pour les lignes */
+.node-row:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .product-tree-table {
+    font-size: 14px;
+  }
+
+  .node-name {
+    min-width: 150px;
+  }
+
+  .quantity-input,
+  .price-input {
+    width: 60px;
+  }
+}
