@@ -10,26 +10,29 @@ type ProductTreeStore = {
     addProduct: (parentId: string, product?: Partial<ProductNode>) => void
     addSection: (parentId: string) => void
     update: (id: string, updateData: Partial<ProductNode>) => void
-    flatten: (id: string, updateData: Partial<ProductNode>) => void
     applyDiscount: (id: string, discount: number) => void
     generateTestData: (count: number) => void
+    reset: () => void
+}
+
+const initialTree: ProductNode = {
+    id: 'root',
+    type: 'section',
+    name: 'Root',
+    children: [],
+    appliedRules: [],
+    total: 0,
+    vat: 0,
+    price: 0,
+    quantity: 1,
+    discount: 0,
+    isDirty: false,
 }
 
 export const useProductTree = create<ProductTreeStore>()(
     persist(
         (set, get) => ({
-            tree: {
-                id: 'root',
-                type: 'section',
-                name: 'Root',
-                children: [],
-                appliedRules: [],
-                total: 0,
-                price: 0,
-                quantity: 1,
-                discount: 0,
-                isDirty: false,
-            },
+            tree: initialTree,
 
             add: (parentId, child) =>
                 set((state) => {
@@ -51,6 +54,7 @@ export const useProductTree = create<ProductTreeStore>()(
                     children: [],
                     total: 0,
                     price: 0,
+                    vat: 0,
                     quantity: 1,
                     discount: 0,
                     appliedRules: {},
@@ -58,22 +62,22 @@ export const useProductTree = create<ProductTreeStore>()(
                 } as ProductNode
                 get().add(parentId, product)
             },
-            addSection: (parentId) =>
-                set((state) => {
-                    const section = {
-                        id: uuid(),
-                        type: 'section',
-                        name: 'Section',
-                        children: [],
-                        total: 0,
-                        price: 0,
-                        quantity: 1,
-                        discount: 0,
-                        appliedRules: {},
-                        isDirty: true,
-                    } as ProductNode
-                    return get().add(parentId, section)
-                }),
+            addSection: (parentId) => {
+                const section = {
+                    id: uuid(),
+                    type: 'section',
+                    name: 'Section',
+                    children: [],
+                    total: 0,
+                    price: 0,
+                    quantity: 1,
+                    discount: 0,
+                    vat: 0,
+                    appliedRules: {},
+                    isDirty: true,
+                } as ProductNode
+                get().add(parentId, section)
+            },
             update: (id, updateData) =>
                 set((state) => {
                     const updated = updateRecursive(state.tree, id, (node) => ({
@@ -100,6 +104,11 @@ export const useProductTree = create<ProductTreeStore>()(
                     })
                 }
             },
+            reset: () =>
+                set((state) => {
+                    state.tree = initialTree
+                    return { tree: state.tree }
+                }),
         }),
         {
             name: 'product-tree-storage',
@@ -123,6 +132,7 @@ export const useProductTree = create<ProductTreeStore>()(
                             price: 0,
                             quantity: 1,
                             discount: 0,
+                            vat: 0,
                         },
                     }
                 }
@@ -143,4 +153,5 @@ export type ProductNode = {
     appliedRules: Record<string, number>
     total: number
     isDirty: boolean
+    vat: number
 }

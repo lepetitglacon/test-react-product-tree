@@ -2,8 +2,14 @@ import type { ProductNode } from '../useProductTree.ts'
 import QuantityRule from './calculation/rules/QuantityRule.ts'
 import ChildrenRule from './calculation/rules/ChildrenRule.ts'
 import DiscountRule from './calculation/rules/DiscountRule.ts'
+import VatRule from './calculation/rules/VatRule.ts'
 
-const rules = [new QuantityRule(), new ChildrenRule(), new DiscountRule()]
+const rules = [
+    new QuantityRule(),
+    new ChildrenRule(),
+    new DiscountRule(),
+    new VatRule(),
+]
 
 export function computeTree(node: ProductNode): ProductNode {
     const withChildren = {

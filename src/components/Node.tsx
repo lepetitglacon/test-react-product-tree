@@ -73,6 +73,22 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
                     />
                 </td>
                 <td className="node-total">{node.total.toFixed(2)}€</td>
+                <td className="node-total">
+                    {node.type === 'product' && (
+                        <input
+                            type="number"
+                            step="0.01"
+                            value={node.vat}
+                            onChange={(e) => {
+                                update(node.id, {
+                                    vat: Number(e.target.value),
+                                })
+                            }}
+                            className="quantity-input"
+                        />
+                    )}
+                </td>
+                <td className="node-total">{node.total.toFixed(2)}€</td>
                 <td className="node-actions"></td>
             </tr>
 

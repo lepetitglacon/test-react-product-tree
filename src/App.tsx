@@ -7,6 +7,7 @@ import { stringify } from 'zipson/lib'
 function App() {
     const tree = useProductTree((s) => s.tree)
     const generateTestData = useProductTree((s) => s.generateTestData)
+    const reset = useProductTree((s) => s.reset)
 
     const [viewType, setViewType] = useState<'products' | 'json' | 'zipson'>(
         'products'
@@ -94,6 +95,7 @@ function App() {
                         Générer 10 000 items ⚠️
                     </button>
                 </div>
+                <button onClick={reset}>Reset</button>
             </div>
 
             {viewType === 'products' && (
@@ -103,9 +105,11 @@ function App() {
                             <th>Nom du produit</th>
                             <th>Prix HT</th>
                             <th>Quantité</th>
-                            <th>Total HT</th>
-                            <th>Discount</th>
                             <th>Total</th>
+                            <th>Discount</th>
+                            <th>Total HT</th>
+                            <th>TVA</th>
+                            <th>Total TTC</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
