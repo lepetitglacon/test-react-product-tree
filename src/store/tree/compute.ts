@@ -6,9 +6,9 @@ import VatRule from './calculation/rules/VatRule.ts'
 
 const rules = [
     new QuantityRule(),
-    new ChildrenRule(),
     new DiscountRule(),
     new VatRule(),
+    new ChildrenRule(),
 ]
 
 export function computeTree(node: ProductNode): ProductNode {

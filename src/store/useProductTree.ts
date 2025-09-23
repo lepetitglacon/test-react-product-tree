@@ -7,8 +7,11 @@ import { v4 as uuid } from 'uuid'
 type ProductTreeStore = {
     tree: ProductNode
     add: (parentId: string, child: ProductNode) => void
-    addProduct: (parentId: string, product?: Partial<ProductNode>) => void
-    addSection: (parentId: string) => void
+    addProduct: (
+        parentId: string,
+        product?: Partial<ProductNode>
+    ) => ProductNode
+    addSection: (parentId: string) => ProductNode
     update: (id: string, updateData: Partial<ProductNode>) => void
     applyDiscount: (id: string, discount: number) => void
     generateTestData: (count: number) => void
@@ -21,9 +24,9 @@ const initialTree: ProductNode = {
     name: 'Root',
     children: [],
     appliedRules: [],
-    total: 0,
+    ttc: 0,
     vat: 0,
-    price: 0,
+    ht: 0,
     quantity: 1,
     discount: 0,
     isDirty: false,
@@ -52,8 +55,8 @@ export const useProductTree = create<ProductTreeStore>()(
                     type: 'product',
                     name: 'Nouveau produit',
                     children: [],
-                    total: 0,
-                    price: 0,
+                    ttc: 0,
+                    ht: 0,
                     vat: 0,
                     quantity: 1,
                     discount: 0,
@@ -61,6 +64,7 @@ export const useProductTree = create<ProductTreeStore>()(
                     ...productDto,
                 } as ProductNode
                 get().add(parentId, product)
+                return product
             },
             addSection: (parentId) => {
                 const section = {
@@ -68,8 +72,8 @@ export const useProductTree = create<ProductTreeStore>()(
                     type: 'section',
                     name: 'Section',
                     children: [],
-                    total: 0,
-                    price: 0,
+                    ttc: 0,
+                    ht: 0,
                     quantity: 1,
                     discount: 0,
                     vat: 0,
@@ -77,6 +81,7 @@ export const useProductTree = create<ProductTreeStore>()(
                     isDirty: true,
                 } as ProductNode
                 get().add(parentId, section)
+                return section
             },
             update: (id, updateData) =>
                 set((state) => {
@@ -96,10 +101,14 @@ export const useProductTree = create<ProductTreeStore>()(
                     return { tree: computeTree(updated) }
                 }),
             generateTestData: (count) => {
+                const sections: string[] = []
                 for (let i = 0; i < count; i++) {
-                    get().addProduct(get().tree.id, {
+                    if (Math.random() > 0.8) {
+                        sections.push(get().addSection('root').id)
+                    }
+                    get().addProduct(sections[i % sections.length], {
                         name: `Produit ${i + 1}`,
-                        price: Math.round(Math.random() * 1000) / 100,
+                        ht: Math.round(Math.random() * 1000) / 100,
                         quantity: Math.floor(Math.random() * 10) + 1,
                     })
                 }
@@ -146,12 +155,12 @@ export type ProductNode = {
     id: string
     type: 'product' | 'section'
     name: string
-    price: number
+    ht: number
     quantity: number
     discount: number
     children: ProductNode[]
     appliedRules: Record<string, number>
-    total: number
+    ttc: number
     isDirty: boolean
     vat: number
 }

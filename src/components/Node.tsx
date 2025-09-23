@@ -14,25 +14,54 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
 
     return (
         <>
-            <tr className="node-row">
-                <td style={indentStyle} className="node-name">
+            {node.type === 'section' && (
+                <tr className="section-separator">
+                    <td></td>
+                </tr>
+            )}
+            <tr
+                className="node-row"
+                style={{
+                    marginTop: node.type === 'section' ? '80px' : 0,
+                    borderSpacing: node.type === 'section' ? '80px' : 0,
+                    borderTop: node.type === 'section' ? '80px' : 0,
+                }}
+            >
+                <td
+                    style={{
+                        ...indentStyle,
+                        marginTop: node.type === 'section' ? '80px' : 0,
+                    }}
+                    className="node-name"
+                >
                     {node.name || 'Unnamed'}
+
+                    {node.type === 'section' && (
+                        <>
+                            <button onClick={() => addProduct(node.id)}>
+                                Produit
+                            </button>
+                            <button onClick={() => addSection(node.id)}>
+                                Section
+                            </button>
+                        </>
+                    )}
                 </td>
                 <td className="node-price">
                     {node.type === 'product' ? (
                         <input
                             type="number"
                             step="0.01"
-                            value={localNode.price}
+                            value={localNode.ht}
                             onChange={(e) => {
                                 setLocalNode({
                                     ...localNode,
-                                    price: Number(e.target.value),
+                                    ht: Number(e.target.value),
                                 })
                             }}
                             onBlur={(e) => {
                                 update(node.id, {
-                                    price: Number(e.target.value),
+                                    ht: Number(e.target.value),
                                 })
                             }}
                             className="price-input"
@@ -72,7 +101,7 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
                         className="quantity-input"
                     />
                 </td>
-                <td className="node-total">{node.total.toFixed(2)}€</td>
+                <td className="node-total">{node.ttc.toFixed(2)}€</td>
                 <td className="node-total">
                     {node.type === 'product' && (
                         <input
@@ -88,22 +117,10 @@ function Node({ node, depth = 0 }: { node: ProductNode; depth?: number }) {
                         />
                     )}
                 </td>
-                <td className="node-total">{node.total.toFixed(2)}€</td>
+                <td className="node-total">{node.ttc.toFixed(2)}€</td>
                 <td className="node-actions"></td>
             </tr>
 
-            <tr>
-                {node.type === 'section' && (
-                    <>
-                        <button onClick={() => addProduct(node.id)}>
-                            Produit
-                        </button>
-                        <button onClick={() => addSection(node.id)}>
-                            Section
-                        </button>
-                    </>
-                )}
-            </tr>
             {node.children.map((childNode) => (
                 <Node node={childNode} key={childNode.id} depth={depth + 1} />
             ))}

@@ -7,8 +7,8 @@ export default class ChildrenRule extends AbstractRule {
     }
 
     apply(node: ProductNode) {
-        node.total = node.children.reduce((sum, child) => sum + child.total, 0)
-        this.mark(node, node.total)
+        node.ttc = node.children.reduce((sum, child) => sum + child.ttc, 0)
+        this.mark(node, node.ttc)
         return node
     }
 }
